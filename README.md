@@ -51,3 +51,15 @@ pip install -r requirements.txt
 ```
 
 To leave the environment, run `deactivate`.
+
+
+## Data
+The project uses the Jena Climate Dataset (2009 - 2016) which is a weather time series dataset recorded at the Weather Station of the Max Planck Institute for Biogeochemistry in Jena, Germany.
+
+To download the required data, in the root directory run:
+
+```bash
+python ./scripts/download_data.py
+```
+
+The script downloads the dataset from [kaggle](https://www.kaggle.com/datasets/mnassrib/jena-climate) and saves it as `data/jena_climate_2009_2016.csv`. If the file already exists, the download is skipped.
