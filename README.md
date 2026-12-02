@@ -63,3 +63,13 @@ python ./scripts/download_data.py
 ```
 
 The script downloads the dataset from [kaggle](https://www.kaggle.com/datasets/mnassrib/jena-climate) and saves it as `data/jena_climate_2009_2016.csv`. If the file already exists, the download is skipped.
+
+## Data exploration
+
+The notebook `notebooks/01_data_exploration.ipynb` explores the raw dataset: it checks for missing values, duplicates, time gaps and sensor faults, and summarizes the preprocessing decisions based on these findings.
+
+To open it, make sure the data is downloaded (see [Data](#data)), activate the environment and run from the project root:
+
+```bash
+jupyter lab notebooks/01_data_exploration.ipynb
+```
