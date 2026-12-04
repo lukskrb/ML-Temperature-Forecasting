@@ -59,7 +59,7 @@ The project uses the Jena Climate Dataset (2009 - 2016) which is a weather time 
 To download the required data, in the root directory run:
 
 ```bash
-python ./scripts/download_data.py
+python -m scripts.download_data
 ```
 
 The script downloads the dataset from [kaggle](https://www.kaggle.com/datasets/mnassrib/jena-climate) and saves it as `data/jena_climate_2009_2016.csv`. If the file already exists, the download is skipped.
@@ -73,3 +73,25 @@ To open it, make sure the data is downloaded (see [Data](#data)), activate the e
 ```bash
 jupyter lab notebooks/01_data_exploration.ipynb
 ```
+
+## Preprocessing
+
+Clean the raw data and save it as `data/processed.csv`:
+
+```
+python -m scripts.prepare_data
+```
+
+The script runs the following steps (implemented in `src/preprocessing.py`):
+
+1. removes duplicated timestamps and sorts the data by time,
+2. masks two known sensor faults (pressure on 2011-06-06, wind on 2015-07-13) as missing values,
+3. converts wind speed and direction into x/y vector components,
+4. resamples the 10-minute measurements to hourly means,
+5. linearly interpolates gaps of up to 3 hours; longer gaps (15 h and 73 h) are left as missing and the affected samples are skipped later,
+6. adds cyclic time features (hour of day and day of year, encoded with sin/cos),
+7. keeps data from 2009-01-01 to 2016-12-31.
+
+The result has 70 128 hourly rows and 19 columns. Each step is shown and checked in `notebooks/02_preprocessing.ipynb`.
+
+> Run all commands from the project root folder. Scripts are run as modules (`python -m ...`) so that they can import code from `src/`.
