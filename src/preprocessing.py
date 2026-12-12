@@ -15,6 +15,7 @@ DAY_PERIOD = 365.25
 
 def load_raw(path):
     """Load raw data from csv file and set date time column as index"""
+
     df = pd.read_csv(path)
     df["Date Time"] = pd.to_datetime(arg=df["Date Time"], format="%d.%m.%Y %H:%M:%S")
     df = df.set_index("Date Time")
@@ -22,11 +23,13 @@ def load_raw(path):
 
 def remove_duplicates(df):
     """Sort by time and drop duplicated timestamps, keeps the first occurrence"""
+
     df = df.sort_index()
     return df[~df.index.duplicated(keep="first")]
 
 def mask_sensor_faults(df):
     """Replace known faulty measurements with NaN"""
+
     df = df.copy()
     df.loc[PRESSURE_FAULT[0]:PRESSURE_FAULT[1]] = np.nan
     df.loc[WIND_FAULT[0]:WIND_FAULT[1], WIND_COLUMNS] = np.nan
@@ -34,6 +37,7 @@ def mask_sensor_faults(df):
 
 def add_wind_vector(df):
     """Add wind vector to dataframe"""
+
     df = df.copy()
 
     wd_rad = np.deg2rad(df["wd (deg)"])
@@ -50,6 +54,7 @@ def add_wind_vector(df):
 
 def resample_hourly(df):
     """Resample to hourly data"""
+
     df = df.resample("h").mean()
     return df
 
@@ -59,6 +64,7 @@ def fill_short_gaps(df, max_hours=MAX_GAP_HOURS):
     Longer gaps are left as NaN, so that windows containing them can be
     skipped later.
     """
+
     df = df.copy()
 
     for col in df.columns:
@@ -76,6 +82,7 @@ def fill_short_gaps(df, max_hours=MAX_GAP_HOURS):
 
 def add_time_features(df):
     """Add time features to dataframe"""
+
     df = df.copy()
 
     angle = (2*np.pi*df.index.hour)/HOUR_PERIOD
@@ -90,6 +97,7 @@ def add_time_features(df):
 
 def preprocess(raw_path):
     """Preprocess raw data"""
+
     df = load_raw(raw_path)
     df = remove_duplicates(df)
     df = mask_sensor_faults(df)
