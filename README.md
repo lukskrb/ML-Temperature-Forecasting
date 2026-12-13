@@ -2,6 +2,26 @@
 
 Forecasting hourly air temperature 24 hours ahead from weather station data using LightGBM and LSTM.
 
+## Project structure
+
+```
+ML-Temperature-Forecasting/
+├── data/                  # raw and processed data (not in git, created by scripts)
+├── notebooks/             # step-by-step exploration and experiments
+├── scripts/               # command-line entry points
+│   ├── download_data.py
+│   └── prepare_data.py
+├── src/                   # reusable code imported by notebooks and scripts
+│   ├── preprocessing.py   # cleaning, resampling, feature engineering
+│   ├── data.py            # chronological split, scaling, sliding windows
+│   ├── baseline.py        # seasonal naive forecast
+│   ├── metrics.py         # RMSE, MAE, MASE per horizon
+│   └── lgbm.py            # LightGBM (one model per horizon)
+├── environment.yml
+├── requirements.txt
+└── README.md
+```
+
 ## Environment setup
 ### Conda Virtual Env 
 The file `environment.yml` contains the environment configuration, and `requirements.txt` lists the Python packages (with pinned versions) required to run the project.
@@ -95,3 +115,24 @@ The script runs the following steps (implemented in `src/preprocessing.py`):
 The result has 70 128 hourly rows and 19 columns. Each step is shown and checked in `notebooks/02_preprocessing.ipynb`.
 
 > Run all commands from the project root folder. Scripts are run as modules (`python -m ...`) so that they can import code from `src/`.
+
+ ## Notebooks
+
+The notebooks document each step and the checks performed. Run them from the `notebooks/` folder after preparing the data.
+
+| Notebook | Content |
+|---|---|
+| `01_data_exploration.ipynb` | data overview, duplicates, gaps, sensor faults |
+| `02_preprocessing.ipynb` | preprocessing pipeline step by step, with checks |
+| `03_split_and_scaling.ipynb` | chronological 70/20/10 split, scaling fitted on the training set |
+| `04_windowing.ipynb` | sliding windows (24 h input → 24 h output), windows with missing values removed |
+| `05_baseline.ipynb` | seasonal naive baseline and evaluation metrics |
+| `06_lightgbm.ipynb` | LightGBM (24 models, direct strategy), feature importance |
+
+## Results (test set)
+
+| Model | RMSE (°C) | MAE (°C) | MASE |
+|---|---|---|---|
+| Seasonal naive | 3.09 | 2.37 | 0.90 |
+| LightGBM | 2.08 | 1.62 | 0.62 |
+| LSTM | – | – | – |
